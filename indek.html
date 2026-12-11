@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Tabungan Mahasiswa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 850px;
+      margin: 32px auto;
+      padding: 0 16px;
+      color: #222;
+    }
+
+    h1 { color: #176b45; }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label { display: block; font-weight: bold; }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 9px;
+      margin-top: 6px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 4px;
+      background: #176b45;
+      color: white;
+      cursor: pointer;
+    }
+
+    #identitas, #hasil {
+      margin: 18px 0;
+      padding: 12px;
+      background: #e8f3ed;
+      border-radius: 5px;
+    }
+
+    #hasil { font-size: 1.15rem; font-weight: bold; }
+
+    .table-container {
+      max-height: 400px;
+      overflow: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 9px;
+      border: 1px solid #ccc;
+      text-align: right;
+    }
+
+    th { background: #e8f3ed; }
+    th:first-child, td:first-child { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Simulasi Tabungan Mahasiswa</h1>
+  <p>Isi identitas dan rencana tabungan untuk melihat perkembangan saldo.</p>
+
+  <h2>Identitas Mahasiswa</h2>
+  <div class="form">
+    <label>
+      Nama
+      <input id="nama" type="text" placeholder="Masukkan nama">
+    </label>
+
+    <label>
+      NIM
+      <input id="nim" type="text" placeholder="Masukkan NIM">
+    </label>
+
+    <label>
+      Program studi
+      <input id="prodi" type="text" placeholder="Masukkan program studi">
+    </label>
+  </div>
+
+  <h2>Rencana Tabungan</h2>
+  <div class="form">
+    <label>
+      Saldo awal (Rp)
+      <input id="saldoAwal" type="number" min="0" value="100000">
+    </label>
+
+    <label>
+      Tabungan per hari (Rp)
+      <input id="tabunganHarian" type="number" min="0" value="5000">
+    </label>
+
+    <label>
+      Jumlah hari
+      <input id="jumlahHari" type="number" min="0" value="365">
+    </label>
+  </div>
+
+  <button onclick="hitungTabungan()">Hitung tabungan</button>
+
+  <div id="identitas"></div>
+  <div id="hasil"></div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Hari</th>
+          <th>Tabungan hari ini</th>
+          <th>Total saldo</th>
+        </tr>
+      </thead>
+      <tbody id="riwayat"></tbody>
+    </table>
+  </div>
+
+  <script>
+    function formatRupiah(nilai) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(nilai);
+    }
+
+    function hitungTabungan() {
+      const nama = document.getElementById("nama").value.trim();
+      const nim = document.getElementById("nim").value.trim();
+      const prodi = document.getElementById("prodi").value.trim();
+
+      const saldoAwal = Number(document.getElementById("saldoAwal").value);
+      const tabunganHarian = Number(document.getElementById("tabunganHarian").value);
+      const jumlahHari = Number(document.getElementById("jumlahHari").value);
+
+      if (
+        !Number.isFinite(saldoAwal) || saldoAwal < 0 ||
+        !Number.isFinite(tabunganHarian) || tabunganHarian < 0 ||
+        !Number.isInteger(jumlahHari) || jumlahHari < 0
+      ) {
+        alert("Masukkan nilai tabungan yang valid. Jumlah hari harus bilangan bulat.");
+        return;
+      }
+
+      document.getElementById("identitas").innerHTML = `
+        <strong>Data mahasiswa</strong><br>
+        Nama: ${nama || "-"}<br>
+        NIM: ${nim || "-"}<br>
+        Program studi: ${prodi || "-"}
+      `;
+
+      let saldo = saldoAwal;
+      const riwayat = document.getElementById("riwayat");
+      riwayat.innerHTML = "";
+
+      for (let hari = 1; hari <= jumlahHari; hari++) {
+        saldo += tabunganHarian;
+
+        const baris = document.createElement("tr");
+        baris.innerHTML = `
+          <td>${hari}</td>
+          <td>${formatRupiah(tabunganHarian)}</td>
+          <td>${formatRupiah(saldo)}</td>
+        `;
+        riwayat.appendChild(baris);
+      }
+
+      document.getElementById("hasil").textContent =
+        `Total saldo pada hari ke-${jumlahHari}: ${formatRupiah(saldo)}`;
+    }
+
+    hitungTabungan();
+  </script>
+</body>
+</html>
